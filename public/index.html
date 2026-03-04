@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h1 span { color: #e94560; }
+    .subtitle { color: #888; margin-bottom: 2rem; font-size: 0.9rem; }
+
+    /* Screens - only one visible at a time */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Forms / inputs */
+    input, select {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 2px solid #333;
+      background: #16213e;
+      color: #eee;
+      font-size: 1rem;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus { outline: none; border-color: #e94560; }
+
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      font-weight: 600;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #e94560; color: #fff; }
+    .btn-secondary { background: #333; color: #eee; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+    .or-divider { color: #555; margin: 16px 0; font-size: 0.85rem; }
+
+    /* Waiting / Room code */
+    .room-code {
+      font-size: 2.5rem;
+      font-weight: bold;
+      letter-spacing: 6px;
+      color: #e94560;
+      background: #16213e;
+      padding: 16px 24px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 16px 0;
+      user-select: all;
+    }
+    .copy-link { color: #0f3460; font-size: 0.85rem; cursor: pointer; text-decoration: underline; color: #e94560; }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #16213e;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 24px;
+    }
+    .player-score { text-align: center; }
+    .player-score .name { font-size: 0.85rem; color: #888; margin-bottom: 4px; }
+    .player-score .score { font-size: 2.5rem; font-weight: bold; }
+    .player-score.you .score { color: #e94560; }
+    .player-score.them .score { color: #0f3460; }
+    .vs { font-size: 1rem; color: #555; }
+    .target-info { color: #555; font-size: 0.8rem; margin-bottom: 12px; }
+
+    /* Choice buttons */
+    .choices { display: flex; gap: 16px; justify-content: center; margin: 24px 0; }
+    .choice-btn {
+      width: 100px;
+      height: 100px;
+      border-radius: 16px;
+      border: 3px solid #333;
+      background: #16213e;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .choice-btn:hover { border-color: #e94560; transform: translateY(-4px); }
+    .choice-btn.selected { border-color: #e94560; background: #1a1a3e; box-shadow: 0 0 20px rgba(233,69,96,0.3); }
+    .choice-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .status-text {
+      font-size: 1rem;
+      color: #888;
+      min-height: 24px;
+      margin-bottom: 12px;
+    }
+
+    /* Result animation */
+    .result-display {
+      margin: 20px 0;
+    }
+    .result-choices {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      font-size: 3rem;
+      margin: 16px 0;
+    }
+    .result-choices .player-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .result-choices .player-choice .emoji {
+      font-size: 4rem;
+      animation: bounceIn 0.4s ease;
+    }
+    .result-choices .player-choice .label {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 4px;
+    }
+    .result-text {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 16px 0;
+      animation: fadeIn 0.5s ease;
+    }
+    .result-text.win { color: #4ecca3; }
+    .result-text.lose { color: #e94560; }
+    .result-text.draw { color: #f5c518; }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      60% { transform: scale(1.2) rotate(5deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Game over */
+    .game-over-text {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 16px 0;
+      animation: fadeIn 0.6s ease;
+    }
+    .game-over-text.winner { color: #4ecca3; }
+    .game-over-text.loser { color: #e94560; }
+    .confetti { font-size: 2rem; animation: fadeIn 1s ease; }
+
+    .error-msg { color: #e94560; font-size: 0.85rem; margin-top: 8px; }
+    .waiting-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4) infinite;
+    }
+    @keyframes dots {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+
+    .link-share {
+      margin: 12px 0;
+      padding: 8px 12px;
+      background: #0f3460;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      word-break: break-all;
+      cursor: pointer;
+    }
+    .link-share:hover { background: #1a4a8a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Rock Paper <span>Scissors</span></h1>
+
+    <!-- LOBBY SCREEN -->
+    <div id="lobby" class="screen active">
+      <p class="subtitle">Multiplayer - play with a friend!</p>
+      <input type="text" id="playerName" placeholder="Your name" maxlength="20" />
+      <label style="display:block; text-align:left; color:#888; font-size:0.8rem; margin-bottom:4px;">First to:</label>
+      <select id="targetScore">
+        <option value="3">3 points</option>
+        <option value="5" selected>5 points</option>
+        <option value="10">10 points</option>
+      </select>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
+      </div>
+      <div class="or-divider">- or join an existing room -</div>
+      <input type="text" id="roomCodeInput" placeholder="Enter room code" maxlength="6" />
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+      </div>
+      <div id="lobbyError" class="error-msg"></div>
+    </div>
+
+    <!-- WAITING SCREEN (after creating room) -->
+    <div id="waiting" class="screen">
+      <p class="subtitle">Share this code with your friend:</p>
+      <div class="room-code" id="displayRoomCode">------</div>
+      <div class="link-share" id="shareLink" onclick="copyLink()" title="Click to copy">
+        Click to copy invite link
+      </div>
+      <p class="status-text">Waiting for opponent to join<span class="waiting-dots"></span></p>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game" class="screen">
+      <div class="scoreboard">
+        <div class="player-score you">
+          <div class="name" id="yourName">You</div>
+          <div class="score" id="yourScore">0</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="player-score them">
+          <div class="name" id="oppName">Opponent</div>
+          <div class="score" id="oppScore">0</div>
+        </div>
+      </div>
+      <div class="target-info">First to <span id="targetDisplay">5</span> wins!</div>
+
+      <p class="status-text" id="gameStatus">Pick your move:</p>
+
+      <div class="choices">
+        <button class="choice-btn" data-choice="rock" onclick="selectChoice(this)">&#x1FAA8;</button>
+        <button class="choice-btn" data-choice="paper" onclick="selectChoice(this)">&#x1F4C4;</button>
+        <button class="choice-btn" data-choice="scissors" onclick="selectChoice(this)">&#x2702;&#xFE0F;</button>
+      </div>
+
+      <button class="btn btn-primary" id="endTurnBtn" onclick="endTurn()" disabled>End Turn</button>
+    </div>
+
+    <!-- RESULT SCREEN (shown briefly between rounds) -->
+    <div id="result" class="screen">
+      <div class="scoreboard">
+        <div class="player-score you">
+          <div class="name" id="resYourName">You</div>
+          <div class="score" id="resYourScore">0</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="player-score them">
+          <div class="name" id="resOppName">Opponent</div>
+          <div class="score" id="resOppScore">0</div>
+        </div>
+      </div>
+
+      <div class="result-display">
+        <div class="result-choices">
+          <div class="player-choice">
+            <div class="emoji" id="yourChoiceEmoji"></div>
+            <div class="label" id="yourChoiceLabel">You</div>
+          </div>
+          <div style="font-size:1.5rem; color:#555;">vs</div>
+          <div class="player-choice">
+            <div class="emoji" id="oppChoiceEmoji"></div>
+            <div class="label" id="oppChoiceLabel">Opponent</div>
+          </div>
+        </div>
+        <div class="result-text" id="resultText"></div>
+      </div>
+
+      <button class="btn btn-primary" id="nextRoundBtn" onclick="nextRound()">Next Round</button>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover" class="screen">
+      <div class="confetti" id="confettiText"></div>
+      <div class="game-over-text" id="gameOverText"></div>
+      <div class="scoreboard" style="margin-top: 16px;">
+        <div class="player-score you">
+          <div class="name" id="goYourName">You</div>
+          <div class="score" id="goYourScore">0</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="player-score them">
+          <div class="name" id="goOppName">Opponent</div>
+          <div class="score" id="goOppScore">0</div>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-top:24px;">
+        <button class="btn btn-primary" onclick="rematch()">Rematch</button>
+        <button class="btn btn-secondary" onclick="location.reload()">Leave</button>
+      </div>
+    </div>
+
+    <!-- DISCONNECTED -->
+    <div id="disconnected" class="screen">
+      <p style="font-size:1.2rem; margin: 20px 0;">Your opponent left the game.</p>
+      <button class="btn btn-primary" onclick="location.reload()">Back to Lobby</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    let myName = '';
+    let opponentName = '';
+    let currentChoice = null;
+    let myTargetScore = 5;
+
+    const choiceEmojis = { rock: '\u{1FAA8}', paper: '\u{1F4C4}', scissors: '\u2702\uFE0F' };
+
+    // --- Screen Management ---
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // --- Check URL for room code (direct link join) ---
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('room');
+      if (code) {
+        document.getElementById('roomCodeInput').value = code;
+      }
+    });
+
+    // --- Lobby Actions ---
+    function createRoom() {
+      myName = document.getElementById('playerName').value.trim() || 'Player 1';
+      myTargetScore = parseInt(document.getElementById('targetScore').value);
+      socket.emit('create-room', { name: myName, targetScore: myTargetScore });
+    }
+
+    function joinRoom() {
+      myName = document.getElementById('playerName').value.trim() || 'Player 2';
+      const code = document.getElementById('roomCodeInput').value.trim().toLowerCase();
+      if (!code) {
+        document.getElementById('lobbyError').textContent = 'Please enter a room code.';
+        return;
+      }
+      socket.emit('join-room', { roomCode: code, name: myName });
+    }
+
+    function copyLink() {
+      const code = document.getElementById('displayRoomCode').textContent;
+      const link = `${window.location.origin}?room=${code}`;
+      navigator.clipboard.writeText(link).then(() => {
+        document.getElementById('shareLink').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('shareLink').textContent = 'Click to copy invite link';
+        }, 2000);
+      });
+    }
+
+    // --- Game Actions ---
+    function selectChoice(btn) {
+      if (btn.disabled) return;
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      currentChoice = btn.dataset.choice;
+      document.getElementById('endTurnBtn').disabled = false;
+    }
+
+    function endTurn() {
+      if (!currentChoice) return;
+      socket.emit('submit-choice', { choice: currentChoice });
+      // Disable everything, show waiting
+      document.querySelectorAll('.choice-btn').forEach(b => (b.disabled = true));
+      document.getElementById('endTurnBtn').disabled = true;
+      document.getElementById('gameStatus').innerHTML = 'Waiting for opponent<span class="waiting-dots"></span>';
+    }
+
+    function nextRound() {
+      showScreen('game');
+      resetGameUI();
+    }
+
+    function rematch() {
+      socket.emit('rematch');
+    }
+
+    function resetGameUI() {
+      currentChoice = null;
+      document.querySelectorAll('.choice-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.disabled = false;
+      });
+      document.getElementById('endTurnBtn').disabled = true;
+      document.getElementById('gameStatus').textContent = 'Pick your move:';
+    }
+
+    // --- Socket Events ---
+    socket.on('room-created', ({ roomCode }) => {
+      document.getElementById('displayRoomCode').textContent = roomCode;
+      const link = `${window.location.origin}?room=${roomCode}`;
+      document.getElementById('shareLink').textContent = 'Click to copy invite link';
+      showScreen('waiting');
+    });
+
+    socket.on('error-msg', (msg) => {
+      document.getElementById('lobbyError').textContent = msg;
+    });
+
+    socket.on('game-start', ({ opponent, scores, targetScore }) => {
+      opponentName = opponent[socket.id];
+      myTargetScore = targetScore;
+
+      // Set names everywhere
+      document.getElementById('yourName').textContent = myName;
+      document.getElementById('oppName').textContent = opponentName;
+      document.getElementById('resYourName').textContent = myName;
+      document.getElementById('resOppName').textContent = opponentName;
+      document.getElementById('goYourName').textContent = myName;
+      document.getElementById('goOppName').textContent = opponentName;
+      document.getElementById('targetDisplay').textContent = targetScore;
+
+      // Set scores
+      updateScores(scores);
+
+      showScreen('game');
+      resetGameUI();
+    });
+
+    socket.on('opponent-locked', () => {
+      document.getElementById('gameStatus').textContent = 'Opponent is ready! Pick your move:';
+    });
+
+    socket.on('round-result', (data) => {
+      const { choices, winner, scores, gameOver, matchWinner } = data;
+
+      // Update result screen
+      document.getElementById('yourChoiceEmoji').textContent = choiceEmojis[choices[myName]];
+      document.getElementById('oppChoiceEmoji').textContent = choiceEmojis[choices[opponentName]];
+      document.getElementById('yourChoiceLabel').textContent = myName;
+      document.getElementById('oppChoiceLabel').textContent = opponentName;
+
+      const resultEl = document.getElementById('resultText');
+      if (winner === 'draw') {
+        resultEl.textContent = "It's a draw!";
+        resultEl.className = 'result-text draw';
+      } else if (winner === myName) {
+        resultEl.textContent = 'You win this round!';
+        resultEl.className = 'result-text win';
+      } else {
+        resultEl.textContent = `${opponentName} wins this round!`;
+        resultEl.className = 'result-text lose';
+      }
+
+      updateScores(scores);
+
+      // Show result scores
+      document.getElementById('resYourScore').textContent = scores[myName];
+      document.getElementById('resOppScore').textContent = scores[opponentName];
+
+      if (gameOver) {
+        // Show game over after a brief moment
+        document.getElementById('nextRoundBtn').style.display = 'none';
+        showScreen('result');
+        setTimeout(() => {
+          const goText = document.getElementById('gameOverText');
+          const confetti = document.getElementById('confettiText');
+          if (matchWinner === myName) {
+            goText.textContent = 'You won the match!';
+            goText.className = 'game-over-text winner';
+            confetti.textContent = '\u{1F389} \u{1F3C6} \u{1F389}';
+          } else {
+            goText.textContent = `${opponentName} won the match!`;
+            goText.className = 'game-over-text loser';
+            confetti.textContent = '\u{1F614}';
+          }
+          document.getElementById('goYourScore').textContent = scores[myName];
+          document.getElementById('goOppScore').textContent = scores[opponentName];
+          showScreen('gameover');
+        }, 2500);
+      } else {
+        document.getElementById('nextRoundBtn').style.display = '';
+        showScreen('result');
+      }
+    });
+
+    socket.on('opponent-left', () => {
+      showScreen('disconnected');
+    });
+
+    function updateScores(scores) {
+      document.getElementById('yourScore').textContent = scores[myName];
+      document.getElementById('oppScore').textContent = scores[opponentName];
+    }
+  </script>
+</body>
+</html>
