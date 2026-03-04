@@ -5,509 +5,721 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rock Paper Scissors</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #1a1a2e;
-      color: #eee;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .container {
-      text-align: center;
-      max-width: 500px;
-      width: 90%;
-    }
-    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    h1 span { color: #e94560; }
-    .subtitle { color: #888; margin-bottom: 2rem; font-size: 0.9rem; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#1a1a2e;color:#eee;min-height:100vh}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:320px;background:#16213e;border-right:1px solid #333;padding:0;overflow-y:auto;display:none;flex-shrink:0}
+    .sidebar.visible{display:flex;flex-direction:column}
+    .main{flex:1;display:flex;justify-content:center;align-items:center;padding:20px}
+    .container{text-align:center;max-width:540px;width:100%}
 
-    /* Screens - only one visible at a time */
-    .screen { display: none; }
-    .screen.active { display: block; }
+    h1{font-size:2rem;margin-bottom:.3rem}h1 span{color:#e94560}
+    h2{font-size:1.15rem;color:#e94560;margin-bottom:10px}
+    .subtitle{color:#888;margin-bottom:1.2rem;font-size:.9rem}
+    .screen{display:none}.screen.active{display:block}
 
-    /* Forms / inputs */
-    input, select {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 2px solid #333;
-      background: #16213e;
-      color: #eee;
-      font-size: 1rem;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-    input:focus, select:focus { outline: none; border-color: #e94560; }
+    input,select{padding:9px 12px;border-radius:8px;border:2px solid #333;background:#0f3460;color:#eee;font-size:.95rem;width:100%;margin-bottom:8px}
+    input:focus,select:focus{outline:none;border-color:#e94560}
+    label.field{display:block;text-align:left;color:#888;font-size:.78rem;margin-bottom:3px}
 
-    .btn {
-      padding: 12px 28px;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
-      font-weight: 600;
-    }
-    .btn:hover { transform: scale(1.05); }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: #e94560; color: #fff; }
-    .btn-secondary { background: #333; color: #eee; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn{padding:10px 22px;border:none;border-radius:8px;font-size:.92rem;cursor:pointer;transition:transform .1s,background .2s;font-weight:600}
+    .btn:hover{transform:scale(1.04)}.btn:active{transform:scale(.97)}
+    .btn-primary{background:#e94560;color:#fff}.btn-secondary{background:#333;color:#eee}
+    .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+    .btn-group{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .or-divider{color:#555;margin:12px 0;font-size:.85rem}
+    .error-msg{color:#e94560;font-size:.85rem;margin-top:6px}
 
-    .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
-    .or-divider { color: #555; margin: 16px 0; font-size: 0.85rem; }
+    .toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;justify-content:flex-start}
+    .toggle-row input[type="checkbox"]{width:17px;height:17px;margin:0;cursor:pointer}
+    .toggle-row label{color:#ccc;font-size:.85rem;cursor:pointer}
 
-    /* Waiting / Room code */
-    .room-code {
-      font-size: 2.5rem;
-      font-weight: bold;
-      letter-spacing: 6px;
-      color: #e94560;
-      background: #16213e;
-      padding: 16px 24px;
-      border-radius: 12px;
-      display: inline-block;
-      margin: 16px 0;
-      user-select: all;
-    }
-    .copy-link { color: #0f3460; font-size: 0.85rem; cursor: pointer; text-decoration: underline; color: #e94560; }
+    .room-code{font-size:2rem;font-weight:bold;letter-spacing:5px;color:#e94560;background:#0f3460;padding:12px 18px;border-radius:10px;display:inline-block;margin:10px 0;user-select:all}
+    .link-share{margin:6px 0;padding:7px 10px;background:#0f3460;border-radius:8px;font-size:.78rem;word-break:break-all;cursor:pointer}
+    .link-share:hover{background:#1a4a8a}
 
-    /* Scoreboard */
-    .scoreboard {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #16213e;
-      border-radius: 12px;
-      padding: 16px 24px;
-      margin-bottom: 24px;
-    }
-    .player-score { text-align: center; }
-    .player-score .name { font-size: 0.85rem; color: #888; margin-bottom: 4px; }
-    .player-score .score { font-size: 2.5rem; font-weight: bold; }
-    .player-score.you .score { color: #e94560; }
-    .player-score.them .score { color: #0f3460; }
-    .vs { font-size: 1rem; color: #555; }
-    .target-info { color: #555; font-size: 0.8rem; margin-bottom: 12px; }
+    .player-list{background:#0f3460;border-radius:8px;padding:8px;margin:10px 0;text-align:left}
+    .player-item{padding:5px 8px;border-bottom:1px solid #1a1a2e;display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+    .player-item:last-child{border-bottom:none}
+    .host-badge{color:#e94560;font-size:.72rem;font-weight:bold}
 
-    /* Choice buttons */
-    .choices { display: flex; gap: 16px; justify-content: center; margin: 24px 0; }
-    .choice-btn {
-      width: 100px;
-      height: 100px;
-      border-radius: 16px;
-      border: 3px solid #333;
-      background: #16213e;
-      font-size: 2.5rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .choice-btn:hover { border-color: #e94560; transform: translateY(-4px); }
-    .choice-btn.selected { border-color: #e94560; background: #1a1a3e; box-shadow: 0 0 20px rgba(233,69,96,0.3); }
-    .choice-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .scoreboard{display:flex;justify-content:space-between;align-items:center;background:#16213e;border-radius:10px;padding:12px 18px;margin-bottom:14px}
+    .player-score{text-align:center}
+    .player-score .name{font-size:.78rem;color:#888;margin-bottom:2px}
+    .player-score .score{font-size:2rem;font-weight:bold}
+    .player-score.you .score{color:#e94560}.player-score.them .score{color:#4ecca3}
+    .vs{font-size:.85rem;color:#555}
+    .target-info{color:#555;font-size:.78rem;margin-bottom:8px}
+    .ability-badge{display:inline-block;font-size:.68rem;background:#e94560;color:#fff;padding:2px 7px;border-radius:10px;margin-top:3px}
+    .streak-badge{display:inline-block;font-size:.68rem;background:#f5c518;color:#1a1a2e;padding:2px 7px;border-radius:10px;margin-top:2px;font-weight:bold}
+    .bracket-label{font-size:.75rem;color:#888;margin-bottom:6px;background:#0f3460;display:inline-block;padding:3px 10px;border-radius:6px}
 
-    .status-text {
-      font-size: 1rem;
-      color: #888;
-      min-height: 24px;
-      margin-bottom: 12px;
-    }
+    .timer-bar-container{width:100%;height:5px;background:#333;border-radius:3px;margin-bottom:10px;overflow:hidden}
+    .timer-bar{height:100%;background:#4ecca3;border-radius:3px;transition:width 1s linear,background .3s;width:100%}
+    .timer-bar.urgent{background:#e94560}
+    .timer-text{font-size:.72rem;color:#888;margin-bottom:3px}
 
-    /* Result animation */
-    .result-display {
-      margin: 20px 0;
-    }
-    .result-choices {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 24px;
-      font-size: 3rem;
-      margin: 16px 0;
-    }
-    .result-choices .player-choice {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .result-choices .player-choice .emoji {
-      font-size: 4rem;
-      animation: bounceIn 0.4s ease;
-    }
-    .result-choices .player-choice .label {
-      font-size: 0.8rem;
-      color: #888;
-      margin-top: 4px;
-    }
-    .result-text {
-      font-size: 1.5rem;
-      font-weight: bold;
-      margin: 16px 0;
-      animation: fadeIn 0.5s ease;
-    }
-    .result-text.win { color: #4ecca3; }
-    .result-text.lose { color: #e94560; }
-    .result-text.draw { color: #f5c518; }
+    .h2h-info{font-size:.78rem;color:#888;margin-bottom:6px;background:#0f3460;padding:5px 10px;border-radius:8px;display:inline-block}
 
-    @keyframes bounceIn {
-      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
-      60% { transform: scale(1.2) rotate(5deg); }
-      100% { transform: scale(1) rotate(0); opacity: 1; }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .choices{display:flex;gap:12px;justify-content:center;margin:16px 0}
+    .choice-btn{width:85px;height:85px;border-radius:13px;border:3px solid #333;background:#16213e;font-size:2rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+    .choice-btn:hover{border-color:#e94560;transform:translateY(-3px)}
+    .choice-btn.selected{border-color:#e94560;background:#1a1a3e;box-shadow:0 0 14px rgba(233,69,96,.3)}
+    .choice-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+    .status-text{font-size:.92rem;color:#888;min-height:20px;margin-bottom:8px}
 
-    /* Game over */
-    .game-over-text {
-      font-size: 2rem;
-      font-weight: bold;
-      margin: 16px 0;
-      animation: fadeIn 0.6s ease;
-    }
-    .game-over-text.winner { color: #4ecca3; }
-    .game-over-text.loser { color: #e94560; }
-    .confetti { font-size: 2rem; animation: fadeIn 1s ease; }
+    .ability-choices{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+    .ability-btn{padding:12px 16px;border-radius:11px;border:3px solid #333;background:#16213e;cursor:pointer;transition:all .2s;text-align:center;min-width:110px}
+    .ability-btn:hover{border-color:#e94560;transform:translateY(-2px)}
+    .ability-btn.selected{border-color:#e94560;box-shadow:0 0 12px rgba(233,69,96,.3)}
+    .ability-btn .emoji{font-size:1.8rem}.ability-btn .label{font-size:.78rem;color:#ccc;margin-top:3px}.ability-btn .desc{font-size:.68rem;color:#888}
 
-    .error-msg { color: #e94560; font-size: 0.85rem; margin-top: 8px; }
-    .waiting-dots::after {
-      content: '';
-      animation: dots 1.5s steps(4) infinite;
-    }
-    @keyframes dots {
-      0% { content: ''; }
-      25% { content: '.'; }
-      50% { content: '..'; }
-      75% { content: '...'; }
-    }
+    .result-choices{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0}
+    .result-choices .player-choice{display:flex;flex-direction:column;align-items:center}
+    .result-choices .player-choice .emoji{font-size:3.2rem;animation:bounceIn .4s ease}
+    .result-choices .player-choice .label{font-size:.72rem;color:#888;margin-top:2px}
+    .result-text{font-size:1.2rem;font-weight:bold;margin:10px 0;animation:fadeIn .5s ease}
+    .result-text.win{color:#4ecca3}.result-text.lose{color:#e94560}.result-text.draw{color:#f5c518}
+    .points-info{font-size:.82rem;color:#888}
+    .streak-info{font-size:.82rem;color:#f5c518;margin-top:3px}
 
-    .link-share {
-      margin: 12px 0;
-      padding: 8px 12px;
-      background: #0f3460;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      word-break: break-all;
-      cursor: pointer;
-    }
-    .link-share:hover { background: #1a4a8a; }
+    @keyframes bounceIn{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes countdown{0%{transform:scale(2);opacity:0}50%{transform:scale(1);opacity:1}90%{opacity:1}100%{opacity:0}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+    .match-log{margin-top:14px}.match-log table{width:100%;border-collapse:collapse;font-size:.78rem}
+    .match-log th{background:#0f3460;padding:5px 6px;text-align:center;color:#888;font-weight:600;font-size:.68rem;text-transform:uppercase}
+    .match-log td{padding:4px 6px;text-align:center;border-bottom:1px solid #1a1a2e}
+    .match-log tr.win-row{background:rgba(78,204,163,.08)}.match-log tr.lose-row{background:rgba(233,69,96,.08)}.match-log tr.draw-row{background:rgba(245,197,24,.05)}
+
+    /* ── Sidebar tabs ─────────────────────────────── */
+    .sidebar-tabs{display:flex;border-bottom:2px solid #333}
+    .sidebar-tab{flex:1;padding:10px 8px;text-align:center;font-size:.82rem;font-weight:600;cursor:pointer;color:#888;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+    .sidebar-tab:hover{color:#ccc}.sidebar-tab.active{color:#e94560;border-bottom-color:#e94560}
+    .sidebar-panel{padding:14px;display:none;overflow-y:auto;flex:1}
+    .sidebar-panel.active{display:block}
+
+    .standings-table{width:100%;font-size:.78rem;border-collapse:collapse;margin-top:6px}
+    .standings-table th{text-align:left;padding:3px 5px;color:#888;font-weight:600;font-size:.68rem;text-transform:uppercase;border-bottom:1px solid #333}
+    .standings-table td{padding:3px 5px;border-bottom:1px solid #1a1a2e}
+    .standings-table tr:first-child td{color:#4ecca3;font-weight:bold}
+
+    .bracket-section{margin:8px 0}
+    .bracket-section .section-title{font-size:.78rem;color:#e94560;font-weight:bold;margin-bottom:4px;padding:3px 0;border-bottom:1px solid #333}
+    .bracket-match{background:#0f3460;border-radius:5px;padding:5px 7px;margin-bottom:3px;font-size:.78rem;display:flex;justify-content:space-between}
+    .bracket-match.active{border-left:3px solid #e94560}
+    .bracket-match .winner-name{color:#4ecca3;font-weight:bold}
+    .bracket-match.grand-final{border:1px solid #f5c518;background:#1a1a3e}
+
+    .live-match-box{background:#0f3460;border-radius:8px;padding:8px;margin:6px 0;border-left:3px solid #e94560}
+    .live-badge{display:inline-block;background:#e94560;color:#fff;font-size:.62rem;padding:2px 5px;border-radius:4px;font-weight:bold;margin-bottom:4px;animation:pulse 1.5s infinite}
+    .live-score{display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:bold}
+    .live-detail{font-size:.72rem;color:#888;margin-top:3px}
+    .lock-indicator{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:3px;vertical-align:middle}
+    .lock-indicator.locked{background:#4ecca3}.lock-indicator.waiting{background:#555}
+    .live-log{margin-top:4px}
+    .live-log table{width:100%;border-collapse:collapse;font-size:.68rem}
+    .live-log th{padding:2px 3px;color:#666;font-size:.62rem;text-transform:uppercase}
+    .live-log td{padding:2px 3px;text-align:center;color:#aaa}
+
+    .upcoming-match{font-size:.78rem;color:#888;padding:3px 0;border-bottom:1px solid #1a1a2e}
+    .upcoming-match:last-child{border-bottom:none}
+    .completed-match{font-size:.72rem;color:#888;padding:2px 0;border-bottom:1px solid #1a1a2e}
+    .cm-winner{color:#4ecca3}
+
+    /* ── Stats panel ──────────────────────────────── */
+    .stat-card{background:#0f3460;border-radius:8px;padding:10px;margin-bottom:8px}
+    .stat-card h4{font-size:.85rem;color:#e94560;margin-bottom:6px}
+    .stat-row{display:flex;justify-content:space-between;font-size:.78rem;padding:2px 0}
+    .stat-row .label{color:#888}.stat-row .val{color:#eee;font-weight:600}
+    .stat-bar-container{height:6px;background:#333;border-radius:3px;margin:3px 0}
+    .stat-bar{height:100%;border-radius:3px;min-width:2px}
+    .move-dist{display:flex;gap:4px;margin-top:4px}
+    .move-dist-item{flex:1;text-align:center;font-size:.7rem;background:#16213e;border-radius:4px;padding:4px 2px}
+    .move-dist-item .pct{color:#e94560;font-weight:bold}
+    .mvp-badge{background:#f5c518;color:#1a1a2e;font-size:.65rem;padding:1px 6px;border-radius:4px;font-weight:bold;margin-left:4px}
+
+    .reaction-bar{display:flex;gap:5px;justify-content:center;margin:6px 0}
+    .reaction-btn{font-size:1.2rem;background:#16213e;border:2px solid #333;border-radius:7px;padding:3px 7px;cursor:pointer;transition:all .15s}
+    .reaction-btn:hover{border-color:#e94560;transform:scale(1.15)}
+    .floating-reaction{position:fixed;font-size:2rem;pointer-events:none;animation:floatUp 2s ease-out forwards;z-index:1000}
+    @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.5)}}
+
+    .game-over-text{font-size:1.7rem;font-weight:bold;margin:10px 0;animation:fadeIn .6s ease}
+    .game-over-text.winner{color:#4ecca3}.game-over-text.loser{color:#e94560}
+    .confetti{font-size:1.6rem;animation:fadeIn 1s ease}
+    .waiting-dots::after{content:'';animation:dots 1.5s steps(4) infinite}
+    @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+    .countdown-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(26,26,46,.92);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column}
+    .countdown-overlay .countdown-number{font-size:5rem;font-weight:bold;color:#e94560;animation:countdown .9s ease forwards}
+    .countdown-overlay .countdown-text{font-size:1rem;color:#888;margin-top:6px}
+    .countdown-overlay .countdown-sub{font-size:.8rem;color:#555;margin-top:2px}
+
+    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;text-align:left}
+    .settings-grid .full{grid-column:1/-1}
+
+    .eliminated-list{font-size:.72rem;color:#e94560;margin-top:4px}
+
+    @media(max-width:768px){.app{flex-direction:column-reverse}.sidebar{width:100%;max-height:40vh;border-right:none;border-top:1px solid #333}.main{min-height:60vh}}
   </style>
 </head>
 <body>
-  <div class="container">
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active" onclick="switchTab('tournament')">Tournament</div>
+      <div class="sidebar-tab" onclick="switchTab('stats')">Stats</div>
+    </div>
+    <div class="sidebar-panel active" id="panelTournament"></div>
+    <div class="sidebar-panel" id="panelStats"></div>
+    <div id="reactionSection" style="display:none;padding:8px 14px;border-top:1px solid #333">
+      <div class="reaction-bar">
+        <button class="reaction-btn" onclick="sendReaction('\u{1F525}')">&#x1F525;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F62E}')">&#x1F62E;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F602}')">&#x1F602;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F44F}')">&#x1F44F;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F480}')">&#x1F480;</button>
+      </div>
+    </div>
+  </div>
+  <div class="main"><div class="container">
     <h1>Rock Paper <span>Scissors</span></h1>
 
-    <!-- LOBBY SCREEN -->
+    <!-- LOBBY -->
     <div id="lobby" class="screen active">
-      <p class="subtitle">Multiplayer - play with a friend!</p>
-      <input type="text" id="playerName" placeholder="Your name" maxlength="20" />
-      <label style="display:block; text-align:left; color:#888; font-size:0.8rem; margin-bottom:4px;">First to:</label>
-      <select id="targetScore">
-        <option value="3">3 points</option>
-        <option value="5" selected>5 points</option>
-        <option value="10">10 points</option>
+      <p class="subtitle">Multiplayer</p>
+      <input type="text" id="playerName" placeholder="Your name" maxlength="20"/>
+      <label class="field">Game mode:</label>
+      <select id="gameMode" onchange="toggleMode()">
+        <option value="single">Single Match (2 players)</option>
+        <option value="tournament">Tournament (2-8 players)</option>
       </select>
-      <div class="btn-group">
-        <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
+      <div id="tournamentOpts" style="display:none">
+        <label class="field">Format:</label>
+        <select id="tournamentFormat" onchange="toggleFormat()">
+          <option value="round-robin">Round Robin</option>
+          <option value="bracket">Bracket</option>
+        </select>
+        <div class="settings-grid">
+          <div id="rrOpts">
+            <label class="field">Cycles (play everyone X times):</label>
+            <select id="rrCycles"><option value="1" selected>1x</option><option value="2">2x</option><option value="3">3x</option></select>
+          </div>
+          <div id="playoffOpts">
+            <label class="field">Playoff after round-robin:</label>
+            <select id="playoffSize"><option value="0" selected>None</option><option value="2">Top 2 Final</option><option value="4">Top 4 Semifinal</option></select>
+          </div>
+          <div id="bracketTypeOpts" style="display:none">
+            <label class="field">Elimination type:</label>
+            <select id="bracketType"><option value="single" selected>Single Elimination</option><option value="double">Double Elimination</option></select>
+          </div>
+        </div>
       </div>
-      <div class="or-divider">- or join an existing room -</div>
-      <input type="text" id="roomCodeInput" placeholder="Enter room code" maxlength="6" />
-      <div class="btn-group">
-        <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+      <div class="settings-grid">
+        <div>
+          <label class="field">Points per match:</label>
+          <select id="targetScore"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="10">10</option></select>
+        </div>
+        <div>
+          <label class="field">Round timer:</label>
+          <select id="timerSeconds"><option value="10">10s</option><option value="15" selected>15s</option><option value="30">30s</option><option value="0">Off</option></select>
+        </div>
       </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="abilitiesToggle"/>
+        <label for="abilitiesToggle">Enable special abilities (2x points on chosen move)</label>
+      </div>
+      <div class="btn-group"><button class="btn btn-primary" onclick="createRoom()">Create Room</button></div>
+      <div class="or-divider">- or join -</div>
+      <input type="text" id="roomCodeInput" placeholder="Room code" maxlength="6"/>
+      <div class="btn-group"><button class="btn btn-secondary" onclick="joinRoom()">Join Room</button></div>
       <div id="lobbyError" class="error-msg"></div>
     </div>
 
-    <!-- WAITING SCREEN (after creating room) -->
-    <div id="waiting" class="screen">
-      <p class="subtitle">Share this code with your friend:</p>
+    <!-- WAITING ROOM -->
+    <div id="waitingRoom" class="screen">
+      <p class="subtitle">Share this code:</p>
       <div class="room-code" id="displayRoomCode">------</div>
-      <div class="link-share" id="shareLink" onclick="copyLink()" title="Click to copy">
-        Click to copy invite link
+      <div class="link-share" id="shareLink" onclick="copyLink()">Click to copy invite link</div>
+      <div id="settingsSummary" style="margin:8px 0;font-size:.82rem;color:#888"></div>
+      <div class="player-list" id="playerList"></div>
+      <div id="hostControls" style="display:none;margin-top:12px">
+        <button class="btn btn-primary" id="startBtn" onclick="startTournament()">Start Tournament</button>
       </div>
-      <p class="status-text">Waiting for opponent to join<span class="waiting-dots"></span></p>
+      <p class="status-text" id="waitingStatus"></p>
     </div>
 
-    <!-- GAME SCREEN -->
+    <!-- ABILITY SELECT -->
+    <div id="abilitySelect" class="screen">
+      <h2>Choose Your Ability</h2>
+      <p class="subtitle">Double points on wins with your chosen move</p>
+      <div class="ability-choices">
+        <div class="ability-btn" data-ability="rock" onclick="selAbility(this)"><div class="emoji">&#x1FAA8;</div><div class="label">Rock 2x</div></div>
+        <div class="ability-btn" data-ability="paper" onclick="selAbility(this)"><div class="emoji">&#x1F4C4;</div><div class="label">Paper 2x</div></div>
+        <div class="ability-btn" data-ability="scissors" onclick="selAbility(this)"><div class="emoji">&#x2702;&#xFE0F;</div><div class="label">Scissors 2x</div></div>
+      </div>
+      <button class="btn btn-primary" id="lockAbilityBtn" onclick="lockAbility()" disabled>Lock In</button>
+      <p class="status-text" id="abilityStatus"></p>
+    </div>
+
+    <!-- GAME -->
     <div id="game" class="screen">
+      <div id="bracketLabelDiv" class="bracket-label" style="display:none"></div>
+      <div id="h2hInfo" class="h2h-info" style="display:none"></div>
       <div class="scoreboard">
         <div class="player-score you">
-          <div class="name" id="yourName">You</div>
-          <div class="score" id="yourScore">0</div>
+          <div class="name" id="g_yn">You</div><div class="score" id="g_ys">0</div>
+          <div id="g_ya"></div><div id="g_ystreak"></div>
         </div>
         <div class="vs">VS</div>
         <div class="player-score them">
-          <div class="name" id="oppName">Opponent</div>
-          <div class="score" id="oppScore">0</div>
+          <div class="name" id="g_on">Opp</div><div class="score" id="g_os">0</div>
+          <div id="g_ostreak"></div>
         </div>
       </div>
-      <div class="target-info">First to <span id="targetDisplay">5</span> wins!</div>
-
+      <div class="target-info">First to <span id="g_target">5</span></div>
+      <div class="timer-bar-container"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="timer-text" id="timerText"></div>
       <p class="status-text" id="gameStatus">Pick your move:</p>
-
       <div class="choices">
-        <button class="choice-btn" data-choice="rock" onclick="selectChoice(this)">&#x1FAA8;</button>
-        <button class="choice-btn" data-choice="paper" onclick="selectChoice(this)">&#x1F4C4;</button>
-        <button class="choice-btn" data-choice="scissors" onclick="selectChoice(this)">&#x2702;&#xFE0F;</button>
+        <button class="choice-btn" data-choice="rock" onclick="selChoice(this)">&#x1FAA8;</button>
+        <button class="choice-btn" data-choice="paper" onclick="selChoice(this)">&#x1F4C4;</button>
+        <button class="choice-btn" data-choice="scissors" onclick="selChoice(this)">&#x2702;&#xFE0F;</button>
       </div>
-
       <button class="btn btn-primary" id="endTurnBtn" onclick="endTurn()" disabled>End Turn</button>
+      <div class="match-log" id="matchLogSection">
+        <table><thead><tr><th>#</th><th id="lp1">P1</th><th id="lp2">P2</th><th>Result</th><th>Score</th></tr></thead>
+        <tbody id="logBody"></tbody></table>
+      </div>
     </div>
 
-    <!-- RESULT SCREEN (shown briefly between rounds) -->
-    <div id="result" class="screen">
+    <!-- ROUND RESULT -->
+    <div id="roundResult" class="screen">
       <div class="scoreboard">
-        <div class="player-score you">
-          <div class="name" id="resYourName">You</div>
-          <div class="score" id="resYourScore">0</div>
-        </div>
+        <div class="player-score you"><div class="name" id="r_yn">You</div><div class="score" id="r_ys">0</div></div>
         <div class="vs">VS</div>
-        <div class="player-score them">
-          <div class="name" id="resOppName">Opponent</div>
-          <div class="score" id="resOppScore">0</div>
-        </div>
+        <div class="player-score them"><div class="name" id="r_on">Opp</div><div class="score" id="r_os">0</div></div>
       </div>
-
-      <div class="result-display">
-        <div class="result-choices">
-          <div class="player-choice">
-            <div class="emoji" id="yourChoiceEmoji"></div>
-            <div class="label" id="yourChoiceLabel">You</div>
-          </div>
-          <div style="font-size:1.5rem; color:#555;">vs</div>
-          <div class="player-choice">
-            <div class="emoji" id="oppChoiceEmoji"></div>
-            <div class="label" id="oppChoiceLabel">Opponent</div>
-          </div>
-        </div>
-        <div class="result-text" id="resultText"></div>
+      <div class="result-choices">
+        <div class="player-choice"><div class="emoji" id="r_ye"></div><div class="label" id="r_yl">You</div></div>
+        <div style="font-size:1.1rem;color:#555">vs</div>
+        <div class="player-choice"><div class="emoji" id="r_oe"></div><div class="label" id="r_ol">Opp</div></div>
       </div>
-
+      <div class="result-text" id="r_text"></div>
+      <div class="points-info" id="r_pts"></div>
+      <div class="streak-info" id="r_streak"></div>
       <button class="btn btn-primary" id="nextRoundBtn" onclick="nextRound()">Next Round</button>
     </div>
 
-    <!-- GAME OVER SCREEN -->
-    <div id="gameover" class="screen">
-      <div class="confetti" id="confettiText"></div>
-      <div class="game-over-text" id="gameOverText"></div>
-      <div class="scoreboard" style="margin-top: 16px;">
-        <div class="player-score you">
-          <div class="name" id="goYourName">You</div>
-          <div class="score" id="goYourScore">0</div>
-        </div>
+    <!-- MATCH OVER -->
+    <div id="matchOver" class="screen">
+      <div class="confetti" id="mo_c"></div><div class="game-over-text" id="mo_t"></div>
+      <div class="scoreboard" style="margin-top:12px">
+        <div class="player-score you"><div class="name" id="mo_yn">You</div><div class="score" id="mo_ys">0</div></div>
         <div class="vs">VS</div>
-        <div class="player-score them">
-          <div class="name" id="goOppName">Opponent</div>
-          <div class="score" id="goOppScore">0</div>
-        </div>
+        <div class="player-score them"><div class="name" id="mo_on">Opp</div><div class="score" id="mo_os">0</div></div>
       </div>
-      <div class="btn-group" style="margin-top:24px;">
-        <button class="btn btn-primary" onclick="rematch()">Rematch</button>
+      <div class="btn-group" style="margin-top:18px">
+        <button class="btn btn-primary" id="mo_next" onclick="matchOverNext()">Next</button>
         <button class="btn btn-secondary" onclick="location.reload()">Leave</button>
+      </div>
+    </div>
+
+    <!-- TOURNAMENT OVER -->
+    <div id="tournamentOver" class="screen">
+      <div class="confetti" id="to_c"></div><div class="game-over-text" id="to_t"></div>
+      <div id="to_standings" style="margin-top:14px"></div>
+      <div class="btn-group" style="margin-top:18px"><button class="btn btn-primary" onclick="location.reload()">Back to Lobby</button></div>
+    </div>
+
+    <!-- SPECTATING -->
+    <div id="spectating" class="screen">
+      <h2 id="spec_title">Match in progress</h2>
+      <p class="subtitle" id="spec_sub"></p>
+      <p class="status-text">Spectating - watch live in sidebar</p>
+      <div class="reaction-bar" style="margin-top:16px">
+        <button class="reaction-btn" onclick="sendReaction('\u{1F525}')">&#x1F525;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F62E}')">&#x1F62E;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F602}')">&#x1F602;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F44F}')">&#x1F44F;</button>
+        <button class="reaction-btn" onclick="sendReaction('\u{1F480}')">&#x1F480;</button>
       </div>
     </div>
 
     <!-- DISCONNECTED -->
     <div id="disconnected" class="screen">
-      <p style="font-size:1.2rem; margin: 20px 0;">Your opponent left the game.</p>
+      <p style="font-size:1rem;margin:18px 0">A player disconnected.</p>
       <button class="btn btn-primary" onclick="location.reload()">Back to Lobby</button>
     </div>
-  </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
+    <!-- PLAYOFF STARTED -->
+    <div id="playoffAnnounce" class="screen">
+      <h2>Playoffs!</h2>
+      <p class="subtitle" id="playoffText"></p>
+      <button class="btn btn-primary" onclick="socket.emit('next-match');showScreen('spectating')">Continue</button>
+    </div>
 
-    let myName = '';
-    let opponentName = '';
-    let currentChoice = null;
-    let myTargetScore = 5;
+  </div></div>
+</div>
 
-    const choiceEmojis = { rock: '\u{1FAA8}', paper: '\u{1F4C4}', scissors: '\u2702\uFE0F' };
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io(),E=id=>document.getElementById(id);
+const CE={rock:'\u{1FAA8}',paper:'\u{1F4C4}',scissors:'\u2702\uFE0F'};
 
-    // --- Screen Management ---
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+let myName='',myId='',oppName='',curChoice=null,selAbil=null;
+let roomSettings={},isHost=false,roomCode='',amPlaying=false,matchLog=[];
+let timerIv=null,lastTournamentInfo=null;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));E(id).classList.add('active')}
+function showSidebar(v){E('sidebar').classList.toggle('visible',v)}
+function switchTab(t){
+  document.querySelectorAll('.sidebar-tab').forEach(x=>x.classList.toggle('active',x.textContent.toLowerCase()===t));
+  document.querySelectorAll('.sidebar-panel').forEach(x=>x.classList.remove('active'));
+  E(t==='stats'?'panelStats':'panelTournament').classList.add('active');
+}
+function toggleMode(){E('tournamentOpts').style.display=E('gameMode').value==='tournament'?'block':'none';toggleFormat()}
+function toggleFormat(){
+  const f=E('tournamentFormat').value;
+  E('rrOpts').style.display=f==='round-robin'?'block':'none';
+  E('playoffOpts').style.display=f==='round-robin'?'block':'none';
+  E('bracketTypeOpts').style.display=f==='bracket'?'block':'none';
+}
+window.addEventListener('load',()=>{const c=new URLSearchParams(location.search).get('room');if(c)E('roomCodeInput').value=c});
+
+// ── Lobby ────────────────────────────────────────
+function createRoom(){
+  myName=E('playerName').value.trim()||'Player';
+  socket.emit('create-room',{name:myName,settings:{
+    mode:E('gameMode').value,format:E('tournamentFormat').value,
+    targetScore:+E('targetScore').value,abilitiesEnabled:E('abilitiesToggle').checked,
+    timerSeconds:+E('timerSeconds').value,rrCycles:+E('rrCycles').value,
+    playoffSize:+E('playoffSize').value,bracketType:E('bracketType').value,
+  }});
+}
+function joinRoom(){
+  myName=E('playerName').value.trim()||'Player';
+  const c=E('roomCodeInput').value.trim().toLowerCase();
+  if(!c){E('lobbyError').textContent='Enter a room code.';return}
+  socket.emit('join-room',{roomCode:c,name:myName});
+}
+function copyLink(){
+  navigator.clipboard.writeText(`${location.origin}?room=${roomCode}`).then(()=>{
+    E('shareLink').textContent='Copied!';setTimeout(()=>E('shareLink').textContent='Click to copy invite link',2000);
+  });
+}
+
+// ── Game actions ─────────────────────────────────
+function selAbility(b){document.querySelectorAll('.ability-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selAbil=b.dataset.ability;E('lockAbilityBtn').disabled=false}
+function lockAbility(){if(!selAbil)return;socket.emit('select-ability',{ability:selAbil});E('lockAbilityBtn').disabled=true;E('abilityStatus').innerHTML='Locked! Waiting<span class="waiting-dots"></span>';document.querySelectorAll('.ability-btn').forEach(b=>b.style.pointerEvents='none')}
+function selChoice(b){if(b.disabled)return;document.querySelectorAll('.choice-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');curChoice=b.dataset.choice;E('endTurnBtn').disabled=false}
+function endTurn(){if(!curChoice)return;socket.emit('submit-choice',{choice:curChoice});document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);E('endTurnBtn').disabled=true;E('gameStatus').innerHTML='Waiting<span class="waiting-dots"></span>'}
+function nextRound(){showScreen('game');resetUI()}
+function matchOverNext(){roomSettings.mode==='tournament'?socket.emit('next-match'):socket.emit('rematch')}
+function startTournament(){socket.emit('start-tournament')}
+function resetUI(){curChoice=null;document.querySelectorAll('.choice-btn').forEach(b=>{b.classList.remove('selected');b.disabled=false});E('endTurnBtn').disabled=true;E('gameStatus').textContent='Pick your move:'}
+
+function renderLog(log){
+  const tb=E('logBody');tb.innerHTML='';
+  log.forEach(e=>{
+    const w=e.winner===myName,d=e.winner==='Draw';
+    tb.innerHTML+=`<tr class="${d?'draw-row':w?'win-row':'lose-row'}"><td>${e.round}</td><td>${CE[e.p1Choice]}</td><td>${CE[e.p2Choice]}</td><td>${d?'Draw':e.winner}${e.pointsAwarded>1?' <span style="color:#f5c518">2x</span>':''}</td><td>${e.p1Score}-${e.p2Score}</td></tr>`;
+  });
+}
+
+// ── Timer ────────────────────────────────────────
+function startClientTimer(s){
+  if(timerIv)clearInterval(timerIv);let r=s;const bar=E('timerBar');bar.style.width='100%';bar.classList.remove('urgent');E('timerText').textContent=r+'s';
+  timerIv=setInterval(()=>{r--;if(r<=0){clearInterval(timerIv);timerIv=null;E('timerText').textContent="Time's up!";bar.style.width='0%';return}bar.style.width=(r/s*100)+'%';if(r<=5)bar.classList.add('urgent');E('timerText').textContent=r+'s'},1000);
+}
+function stopTimer(){if(timerIv){clearInterval(timerIv);timerIv=null}E('timerText').textContent='';E('timerBar').style.width='100%';E('timerBar').classList.remove('urgent')}
+
+// ── Reactions ────────────────────────────────────
+function sendReaction(e){socket.emit('reaction',{emoji:e})}
+function showFloat(emoji){const el=document.createElement('div');el.className='floating-reaction';el.textContent=emoji;el.style.left=(Math.random()*60+20)+'%';el.style.bottom='20%';document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
+
+function showCountdown(text,sub,cb){
+  const o=document.createElement('div');o.className='countdown-overlay';
+  o.innerHTML=`<div class="countdown-number">3</div><div class="countdown-text">${text}</div><div class="countdown-sub">${sub||''}</div>`;
+  document.body.appendChild(o);let c=3;const n=o.querySelector('.countdown-number');
+  const iv=setInterval(()=>{c--;if(c<=0){clearInterval(iv);o.remove();if(cb)cb();return}n.textContent=c;n.style.animation='none';n.offsetHeight;n.style.animation='countdown .9s ease forwards'},900);
+}
+
+// ── Sidebar: Tournament panel ────────────────────
+function renderTournament(info){
+  if(!info)return;lastTournamentInfo=info;let h='';
+
+  // Live match
+  if(info.liveMatch&&!amPlaying){
+    const l=info.liveMatch;
+    h+=`<div class="live-match-box"><div class="live-badge">LIVE${l.bracket?' - '+l.bracket:''}</div>
+    <div class="live-score"><span>${l.p1Name}<span class="lock-indicator ${l.p1Locked?'locked':'waiting'}"></span></span><span style="color:#e94560">${l.p1Score}</span><span style="color:#555">-</span><span style="color:#4ecca3">${l.p2Score}</span><span>${l.p2Name}<span class="lock-indicator ${l.p2Locked?'locked':'waiting'}"></span></span></div>
+    <div class="live-detail">Rd ${l.round+1} | First to ${l.targetScore}</div>`;
+    if(l.log&&l.log.length>0){
+      h+='<div class="live-log"><table><thead><tr><th>#</th><th>'+l.p1Name+'</th><th>'+l.p2Name+'</th><th>W</th></tr></thead><tbody>';
+      l.log.slice(-5).forEach(e=>{h+=`<tr><td>${e.round}</td><td>${CE[e.p1Choice]}</td><td>${CE[e.p2Choice]}</td><td>${e.winner==='Draw'?'-':e.winner}</td></tr>`});
+      h+='</tbody></table></div>';
     }
+    h+='</div>';
+  }
 
-    // --- Check URL for room code (direct link join) ---
-    window.addEventListener('load', () => {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('room');
-      if (code) {
-        document.getElementById('roomCodeInput').value = code;
-      }
+  // Standings (round-robin)
+  if(info.format==='round-robin'&&info.standings){
+    const s=Object.values(info.standings).sort((a,b)=>b.pts-a.pts||b.wins-a.wins);
+    h+='<div class="bracket-section"><div class="section-title">Standings</div>';
+    h+='<table class="standings-table"><thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>';
+    s.forEach((x,i)=>{h+=`<tr><td>${i+1}</td><td>${x.name}</td><td style="color:#4ecca3">${x.wins}</td><td style="color:#e94560">${x.losses}</td><td style="color:#f5c518">${x.pts}</td></tr>`});
+    h+='</tbody></table></div>';
+  }
+
+  // Winners bracket (double elim)
+  if(info.winnersBracket){
+    h+=renderBracketSection('Winners Bracket',info.winnersBracket);
+  }
+  // Losers bracket
+  if(info.losersBracket){
+    h+=renderBracketSection('Losers Bracket',info.losersBracket);
+  }
+  // Grand final
+  if(info.grandFinal){
+    h+='<div class="bracket-section"><div class="section-title">Grand Final</div>';
+    const g=info.grandFinal;
+    h+=`<div class="bracket-match grand-final"><span>${g.p1Name} vs ${g.p2Name}</span><span>${g.winnerName?`<span class="winner-name">${g.winnerName}</span> ${g.score||''}`:'...'}</span></div></div>`;
+  }
+  // Single elim bracket or playoff bracket
+  if(info.bracket&&!info.winnersBracket){
+    const title=info.phase==='playoff'?'Playoff Bracket':'Bracket';
+    h+=renderBracketSection(title,info.bracket);
+  }
+
+  // Upcoming
+  if(info.upcoming&&info.upcoming.length>0){
+    h+='<div class="bracket-section"><div class="section-title">Up Next</div>';
+    info.upcoming.forEach((m,i)=>{h+=`<div class="upcoming-match">${i===0?'\u25B6 ':''}${m.p1Name} vs ${m.p2Name}${m.isGrandFinal?' (Grand Final)':''}</div>`});
+    h+='</div>';
+  }
+
+  // Eliminated (double elim)
+  if(info.eliminatedPlayers&&info.eliminatedPlayers.length>0){
+    h+=`<div class="bracket-section"><div class="section-title">Eliminated</div><div class="eliminated-list">${info.eliminatedPlayers.join(', ')}</div></div>`;
+  }
+
+  // Completed
+  if(info.completedMatches){
+    const real=info.completedMatches.filter(m=>m.score!=='bye');
+    if(real.length>0){
+      h+=`<div class="bracket-section"><div class="section-title">History (${info.matchesPlayed}/${info.totalMatches})</div>`;
+      real.slice(-8).reverse().forEach(m=>{h+=`<div class="completed-match">${m.bracket?'['+m.bracket+'] ':''}<span class="cm-winner">${m.winnerName}</span> beat ${m.winnerName===m.p1Name?m.p2Name:m.p1Name} (${m.score})</div>`});
+      h+='</div>';
+    }
+  }
+
+  E('panelTournament').innerHTML=h;
+  E('reactionSection').style.display=!amPlaying&&info.liveMatch?'block':'none';
+}
+
+function renderBracketSection(title,rounds){
+  const names=['Quarter-Finals','Semi-Finals','Finals'];
+  let h=`<div class="bracket-section"><div class="section-title">${title}</div>`;
+  rounds.forEach((round,ri)=>{
+    const rName=rounds.length<=3?names[names.length-rounds.length+ri]||`Round ${ri+1}`:`Round ${ri+1}`;
+    h+=`<div style="font-size:.68rem;color:#666;margin-top:4px">${rName}</div>`;
+    round.forEach(m=>{
+      const active=!m.winnerName&&m.p2Name!=='BYE'&&m.p1Name!=='TBD';
+      h+=`<div class="bracket-match${active?' active':''}"><span>${m.p1Name} vs ${m.p2Name}</span><span>${m.winnerName?`<span class="winner-name">${m.winnerName}</span> ${m.score||''}`:(m.score==='bye'?'BYE':'...')}</span></div>`;
     });
+  });
+  return h+'</div>';
+}
 
-    // --- Lobby Actions ---
-    function createRoom() {
-      myName = document.getElementById('playerName').value.trim() || 'Player 1';
-      myTargetScore = parseInt(document.getElementById('targetScore').value);
-      socket.emit('create-room', { name: myName, targetScore: myTargetScore });
+// ── Sidebar: Stats panel ─────────────────────────
+function renderStats(stats){
+  if(!stats)return;
+  let h='';
+  const players=Object.values(stats).sort((a,b)=>(b.roundsWon/Math.max(1,b.roundsPlayed))-(a.roundsWon/Math.max(1,a.roundsPlayed)));
+
+  // Find MVPs
+  let bestWinRate={n:'',v:0},mostPoints={n:'',v:0},longestStreak={n:'',v:0},mostDoubles={n:'',v:0};
+  players.forEach(p=>{
+    const wr=p.roundsPlayed?p.roundsWon/p.roundsPlayed:0;
+    if(wr>bestWinRate.v){bestWinRate={n:p.name,v:wr}}
+    if(p.totalPoints>mostPoints.v){mostPoints={n:p.name,v:p.totalPoints}}
+    if(p.bestStreak>longestStreak.v){longestStreak={n:p.name,v:p.bestStreak}}
+    if(p.doublePointsEarned>mostDoubles.v){mostDoubles={n:p.name,v:p.doublePointsEarned}}
+  });
+
+  if(players.some(p=>p.roundsPlayed>0)){
+    h+='<div class="stat-card"><h4>Awards</h4>';
+    if(bestWinRate.v>0)h+=`<div class="stat-row"><span class="label">Best Win Rate</span><span class="val">${bestWinRate.n} (${(bestWinRate.v*100).toFixed(0)}%)</span></div>`;
+    if(mostPoints.v>0)h+=`<div class="stat-row"><span class="label">Most Points</span><span class="val">${mostPoints.n} (${mostPoints.v})</span></div>`;
+    if(longestStreak.v>0)h+=`<div class="stat-row"><span class="label">Longest Streak</span><span class="val">${longestStreak.n} (${longestStreak.v})</span></div>`;
+    if(mostDoubles.v>0)h+=`<div class="stat-row"><span class="label">Most 2x Points</span><span class="val">${mostDoubles.n} (${mostDoubles.v})</span></div>`;
+    h+='</div>';
+  }
+
+  players.forEach(p=>{
+    if(p.roundsPlayed===0){h+=`<div class="stat-card"><h4>${p.name}</h4><div class="stat-row"><span class="label">No rounds played yet</span></div></div>`;return}
+    const wr=(p.roundsWon/p.roundsPlayed*100).toFixed(0);
+    const total=p.rockPicked+p.paperPicked+p.scissorsPicked;
+    const rPct=total?(p.rockPicked/total*100).toFixed(0):0;
+    const pPct=total?(p.paperPicked/total*100).toFixed(0):0;
+    const sPct=total?(p.scissorsPicked/total*100).toFixed(0):0;
+
+    h+=`<div class="stat-card"><h4>${p.name}${p.name===bestWinRate.n&&bestWinRate.v>0?'<span class="mvp-badge">MVP</span>':''}</h4>`;
+    h+=`<div class="stat-row"><span class="label">Matches</span><span class="val" style="color:#4ecca3">${p.matchesWon}W</span> <span class="val" style="color:#e94560">${p.matchesLost}L</span></div>`;
+    h+=`<div class="stat-row"><span class="label">Rounds</span><span class="val">${p.roundsWon}W ${p.roundsLost}L ${p.roundsDrawn}D (${wr}%)</span></div>`;
+    h+=`<div class="stat-bar-container"><div class="stat-bar" style="width:${wr}%;background:#4ecca3"></div></div>`;
+    h+=`<div class="stat-row"><span class="label">Points Scored</span><span class="val">${p.totalPoints}</span></div>`;
+    h+=`<div class="stat-row"><span class="label">Best Streak</span><span class="val">${p.bestStreak}</span></div>`;
+    if(p.doublePointsEarned>0)h+=`<div class="stat-row"><span class="label">2x Points Earned</span><span class="val" style="color:#f5c518">${p.doublePointsEarned}</span></div>`;
+    h+=`<div style="font-size:.7rem;color:#888;margin-top:4px">Move Distribution</div>`;
+    h+=`<div class="move-dist">
+      <div class="move-dist-item">${CE.rock}<br><span class="pct">${rPct}%</span><br>${p.rockWins}W</div>
+      <div class="move-dist-item">${CE.paper}<br><span class="pct">${pPct}%</span><br>${p.paperWins}W</div>
+      <div class="move-dist-item">${CE.scissors}<br><span class="pct">${sPct}%</span><br>${p.scissorsWins}W</div>
+    </div>`;
+    h+='</div>';
+  });
+
+  E('panelStats').innerHTML=h;
+}
+
+// ── Socket events ────────────────────────────────
+socket.on('connect',()=>{myId=socket.id});
+socket.on('room-created',({roomCode:c})=>{roomCode=c;E('displayRoomCode').textContent=c;showScreen('waitingRoom')});
+socket.on('joined-room',({roomCode:c})=>{roomCode=c;E('displayRoomCode').textContent=c;showScreen('waitingRoom')});
+socket.on('error-msg',m=>{E('lobbyError').textContent=m});
+
+socket.on('room-state',({players,settings,host,state})=>{
+  roomSettings=settings;isHost=host===myId;
+  let sum=settings.mode==='tournament'?`${settings.format==='round-robin'?'Round Robin':'Bracket'}`:' Single Match';
+  if(settings.format==='bracket')sum+=` (${settings.bracketType==='double'?'Double':'Single'} Elim)`;
+  if(settings.format==='round-robin'){sum+=` ${settings.rrCycles}x`;if(settings.playoffSize>0)sum+=` + Top ${settings.playoffSize} Playoff`}
+  sum+=` | First to ${settings.targetScore}`;
+  if(settings.timerSeconds)sum+=` | ${settings.timerSeconds}s timer`;else sum+=' | No timer';
+  if(settings.abilitiesEnabled)sum+=' | Abilities';
+  E('settingsSummary').textContent=sum;
+
+  let list='';players.forEach(p=>{list+=`<div class="player-item"><span>${p.name}${p.id===myId?' (you)':''}</span>${p.id===host?'<span class="host-badge">HOST</span>':''}</div>`});
+  E('playerList').innerHTML=list;
+
+  if(settings.mode==='tournament'&&isHost&&state==='lobby'){E('hostControls').style.display='block';E('startBtn').disabled=players.length<2}
+  else E('hostControls').style.display='none';
+
+  E('waitingStatus').textContent=settings.mode==='single'?(players.length<2?'Waiting for opponent...':''):`${players.length} player(s). ${isHost?'Start when ready.':'Waiting for host.'}`;
+});
+
+socket.on('tournament-started',()=>{showSidebar(true)});
+socket.on('tournament-info',info=>{renderTournament(info);if(info.stats)renderStats(info.stats)});
+
+socket.on('playoff-started',({qualified})=>{
+  E('playoffText').textContent=`Top ${qualified.length} advance to playoffs: ${qualified.join(', ')}`;
+  showScreen('playoffAnnounce');
+});
+
+socket.on('match-start',({p1,p2,targetScore,abilitiesEnabled,state,h2h,bracket})=>{
+  amPlaying=(p1.id===myId||p2.id===myId);
+  oppName=p1.id===myId?p2.name:p2.id===myId?p1.name:'';
+  matchLog=[];selAbil=null;stopTimer();
+
+  if(amPlaying){
+    E('lp1').textContent=myName;E('lp2').textContent=oppName;
+    E('g_yn').textContent=myName;E('g_on').textContent=oppName;
+    E('g_ys').textContent='0';E('g_os').textContent='0';
+    E('g_target').textContent=targetScore;E('g_ya').innerHTML='';
+    E('g_ystreak').innerHTML='';E('g_ostreak').innerHTML='';
+    E('logBody').innerHTML='';
+
+    if(bracket){E('bracketLabelDiv').textContent=bracket;E('bracketLabelDiv').style.display='inline-block'}
+    else E('bracketLabelDiv').style.display='none';
+
+    if(h2h&&(h2h.p1Wins>0||h2h.p2Wins>0)){
+      const mw=p1.id===myId?h2h.p1Wins:h2h.p2Wins,ow=p1.id===myId?h2h.p2Wins:h2h.p1Wins;
+      E('h2hInfo').textContent=`H2H: You ${mw} - ${ow} ${oppName}`;E('h2hInfo').style.display='inline-block';
+    }else E('h2hInfo').style.display='none';
+
+    const title=`${p1.name} vs ${p2.name}`;
+    if(abilitiesEnabled&&state==='ability-select'){
+      document.querySelectorAll('.ability-btn').forEach(b=>{b.classList.remove('selected');b.style.pointerEvents=''});
+      E('lockAbilityBtn').disabled=true;E('abilityStatus').textContent='';
+      showCountdown(title,bracket||'',()=>showScreen('abilitySelect'));
+    }else{
+      showCountdown(title,bracket||'',()=>{showScreen('game');resetUI()});
     }
+    if(roomSettings.mode==='tournament')showSidebar(true);
+  }else{
+    E('spec_title').textContent=`${p1.name} vs ${p2.name}`;
+    E('spec_sub').textContent=`${bracket||''} - First to ${targetScore}`;
+    showScreen('spectating');
+    if(roomSettings.mode==='tournament')showSidebar(true);
+  }
+});
 
-    function joinRoom() {
-      myName = document.getElementById('playerName').value.trim() || 'Player 2';
-      const code = document.getElementById('roomCodeInput').value.trim().toLowerCase();
-      if (!code) {
-        document.getElementById('lobbyError').textContent = 'Please enter a room code.';
-        return;
-      }
-      socket.emit('join-room', { roomCode: code, name: myName });
-    }
+socket.on('your-ability',({ability})=>{selAbil=ability;E('g_ya').innerHTML=`<span class="ability-badge">${CE[ability]} 2x</span>`});
+socket.on('match-playing',()=>{if(amPlaying){showScreen('game');resetUI()}});
+socket.on('opponent-ability-locked',()=>{});
+socket.on('timer-start',({seconds})=>{if(amPlaying)startClientTimer(seconds)});
+socket.on('timer-expired',()=>{stopTimer()});
+socket.on('opponent-locked',({who})=>{if(amPlaying)E('gameStatus').textContent=`${who} is ready! Pick your move:`});
 
-    function copyLink() {
-      const code = document.getElementById('displayRoomCode').textContent;
-      const link = `${window.location.origin}?room=${code}`;
-      navigator.clipboard.writeText(link).then(() => {
-        document.getElementById('shareLink').textContent = 'Copied!';
-        setTimeout(() => {
-          document.getElementById('shareLink').textContent = 'Click to copy invite link';
-        }, 2000);
-      });
-    }
+socket.on('round-result',data=>{
+  stopTimer();matchLog=data.log;if(!amPlaying)return;
 
-    // --- Game Actions ---
-    function selectChoice(btn) {
-      if (btn.disabled) return;
-      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      currentChoice = btn.dataset.choice;
-      document.getElementById('endTurnBtn').disabled = false;
-    }
+  const ms=data.p1.name===myName?data.p1.score:data.p2.score;
+  const os=data.p1.name===myName?data.p2.score:data.p1.score;
+  const mc=data.p1.name===myName?data.p1.choice:data.p2.choice;
+  const oc=data.p1.name===myName?data.p2.choice:data.p1.choice;
 
-    function endTurn() {
-      if (!currentChoice) return;
-      socket.emit('submit-choice', { choice: currentChoice });
-      // Disable everything, show waiting
-      document.querySelectorAll('.choice-btn').forEach(b => (b.disabled = true));
-      document.getElementById('endTurnBtn').disabled = true;
-      document.getElementById('gameStatus').innerHTML = 'Waiting for opponent<span class="waiting-dots"></span>';
-    }
+  E('r_yn').textContent=myName;E('r_on').textContent=oppName;
+  E('r_ys').textContent=ms;E('r_os').textContent=os;
+  E('r_ye').textContent=CE[mc];E('r_oe').textContent=CE[oc];
+  E('r_yl').textContent=myName;E('r_ol').textContent=oppName;
 
-    function nextRound() {
-      showScreen('game');
-      resetGameUI();
-    }
+  const rt=E('r_text');
+  if(data.winner==='Draw'){rt.textContent="Draw!";rt.className='result-text draw'}
+  else if(data.winner===myName){rt.textContent='You win!';rt.className='result-text win'}
+  else{rt.textContent=`${oppName} wins!`;rt.className='result-text lose'}
 
-    function rematch() {
-      socket.emit('rematch');
-    }
+  E('r_pts').textContent=data.pointsAwarded>1?`Double! (+${data.pointsAwarded})`:'';
 
-    function resetGameUI() {
-      currentChoice = null;
-      document.querySelectorAll('.choice-btn').forEach(b => {
-        b.classList.remove('selected');
-        b.disabled = false;
-      });
-      document.getElementById('endTurnBtn').disabled = true;
-      document.getElementById('gameStatus').textContent = 'Pick your move:';
-    }
+  const mySt=data.streaks[myName]||0,opSt=data.streaks[oppName]||0;
+  E('r_streak').textContent=mySt>=3?`${mySt}-win streak!`:opSt>=3?`${oppName}: ${opSt}-win streak!`:'';
 
-    // --- Socket Events ---
-    socket.on('room-created', ({ roomCode }) => {
-      document.getElementById('displayRoomCode').textContent = roomCode;
-      const link = `${window.location.origin}?room=${roomCode}`;
-      document.getElementById('shareLink').textContent = 'Click to copy invite link';
-      showScreen('waiting');
-    });
+  E('g_ys').textContent=ms;E('g_os').textContent=os;
+  E('g_ystreak').innerHTML=mySt>=2?`<span class="streak-badge">${mySt} streak</span>`:'';
+  E('g_ostreak').innerHTML=opSt>=2?`<span class="streak-badge">${opSt} streak</span>`:'';
 
-    socket.on('error-msg', (msg) => {
-      document.getElementById('lobbyError').textContent = msg;
-    });
+  if(data.matchOver){
+    E('nextRoundBtn').style.display='none';showScreen('roundResult');
+    setTimeout(()=>{
+      E('mo_yn').textContent=myName;E('mo_on').textContent=oppName;
+      E('mo_ys').textContent=ms;E('mo_os').textContent=os;
+      if(data.matchWinner===myName){E('mo_t').textContent='You won!';E('mo_t').className='game-over-text winner';E('mo_c').textContent='\u{1F389}\u{1F3C6}\u{1F389}'}
+      else{E('mo_t').textContent=`${oppName} won!`;E('mo_t').className='game-over-text loser';E('mo_c').textContent='\u{1F614}'}
+      E('mo_next').textContent=roomSettings.mode==='tournament'?'Next Match':'Rematch';
+      showScreen('matchOver');
+    },2500);
+  }else{E('nextRoundBtn').style.display='';showScreen('roundResult')}
+  renderLog(data.log);
+});
 
-    socket.on('game-start', ({ opponent, scores, targetScore }) => {
-      opponentName = opponent[socket.id];
-      myTargetScore = targetScore;
+socket.on('tournament-over',({standings,winner,stats})=>{
+  E('to_c').textContent=winner===myName?'\u{1F389}\u{1F3C6}\u{1F389}':'\u{1F3C6}';
+  if(winner===myName){E('to_t').textContent='You won the tournament!';E('to_t').className='game-over-text winner'}
+  else{E('to_t').textContent=`${winner} won!`;E('to_t').className='game-over-text';E('to_t').style.color='#ccc'}
+  const sorted=Object.values(standings).sort((a,b)=>b.pts-a.pts||b.wins-a.wins);
+  let h='<table class="standings-table"><thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>';
+  sorted.forEach((s,i)=>{h+=`<tr><td>${i+1}</td><td>${s.name}</td><td style="color:#4ecca3">${s.wins}</td><td style="color:#e94560">${s.losses}</td><td style="color:#f5c518">${s.pts}</td></tr>`});
+  E('to_standings').innerHTML=h+'</tbody></table>';
+  if(stats)renderStats(stats);
+  showScreen('tournamentOver');
+});
 
-      // Set names everywhere
-      document.getElementById('yourName').textContent = myName;
-      document.getElementById('oppName').textContent = opponentName;
-      document.getElementById('resYourName').textContent = myName;
-      document.getElementById('resOppName').textContent = opponentName;
-      document.getElementById('goYourName').textContent = myName;
-      document.getElementById('goOppName').textContent = opponentName;
-      document.getElementById('targetDisplay').textContent = targetScore;
-
-      // Set scores
-      updateScores(scores);
-
-      showScreen('game');
-      resetGameUI();
-    });
-
-    socket.on('opponent-locked', () => {
-      document.getElementById('gameStatus').textContent = 'Opponent is ready! Pick your move:';
-    });
-
-    socket.on('round-result', (data) => {
-      const { choices, winner, scores, gameOver, matchWinner } = data;
-
-      // Update result screen
-      document.getElementById('yourChoiceEmoji').textContent = choiceEmojis[choices[myName]];
-      document.getElementById('oppChoiceEmoji').textContent = choiceEmojis[choices[opponentName]];
-      document.getElementById('yourChoiceLabel').textContent = myName;
-      document.getElementById('oppChoiceLabel').textContent = opponentName;
-
-      const resultEl = document.getElementById('resultText');
-      if (winner === 'draw') {
-        resultEl.textContent = "It's a draw!";
-        resultEl.className = 'result-text draw';
-      } else if (winner === myName) {
-        resultEl.textContent = 'You win this round!';
-        resultEl.className = 'result-text win';
-      } else {
-        resultEl.textContent = `${opponentName} wins this round!`;
-        resultEl.className = 'result-text lose';
-      }
-
-      updateScores(scores);
-
-      // Show result scores
-      document.getElementById('resYourScore').textContent = scores[myName];
-      document.getElementById('resOppScore').textContent = scores[opponentName];
-
-      if (gameOver) {
-        // Show game over after a brief moment
-        document.getElementById('nextRoundBtn').style.display = 'none';
-        showScreen('result');
-        setTimeout(() => {
-          const goText = document.getElementById('gameOverText');
-          const confetti = document.getElementById('confettiText');
-          if (matchWinner === myName) {
-            goText.textContent = 'You won the match!';
-            goText.className = 'game-over-text winner';
-            confetti.textContent = '\u{1F389} \u{1F3C6} \u{1F389}';
-          } else {
-            goText.textContent = `${opponentName} won the match!`;
-            goText.className = 'game-over-text loser';
-            confetti.textContent = '\u{1F614}';
-          }
-          document.getElementById('goYourScore').textContent = scores[myName];
-          document.getElementById('goOppScore').textContent = scores[opponentName];
-          showScreen('gameover');
-        }, 2500);
-      } else {
-        document.getElementById('nextRoundBtn').style.display = '';
-        showScreen('result');
-      }
-    });
-
-    socket.on('opponent-left', () => {
-      showScreen('disconnected');
-    });
-
-    function updateScores(scores) {
-      document.getElementById('yourScore').textContent = scores[myName];
-      document.getElementById('oppScore').textContent = scores[opponentName];
-    }
-  </script>
+socket.on('match-aborted',()=>showScreen('disconnected'));
+socket.on('player-left',()=>{});
+socket.on('reaction',({emoji})=>showFloat(emoji));
+</script>
 </body>
 </html>
